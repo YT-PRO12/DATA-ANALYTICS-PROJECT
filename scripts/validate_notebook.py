@@ -11,7 +11,7 @@ def validate_notebook(path=NOTEBOOK):
     notebook = json.loads(Path(path).read_text(encoding="utf-8"))
     if notebook.get("nbformat") != 4:
         raise ValueError("Expected Jupyter notebook major version 4")
-    minor = notebook.get("nbformat_minor")
+    minor = notebook.get("nbformat_minor", 0)
     if isinstance(minor, bool) or not isinstance(minor, int) or minor < 0:
         raise ValueError("Notebook minor version must be a non-negative integer")
 
