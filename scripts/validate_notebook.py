@@ -11,6 +11,9 @@ def validate_notebook(path=NOTEBOOK):
     notebook = json.loads(Path(path).read_text(encoding="utf-8"))
     if notebook.get("nbformat") != 4:
         raise ValueError("Expected Jupyter notebook major version 4")
+    minor = notebook.get("nbformat_minor")
+    if isinstance(minor, bool) or not isinstance(minor, int) or minor < 0:
+        raise ValueError("Notebook minor version must be a non-negative integer")
 
     cells = notebook.get("cells")
     if not isinstance(cells, list) or not cells:
@@ -33,7 +36,16 @@ def validate_notebook(path=NOTEBOOK):
             ids.add(cell_id)
         if cell["cell_type"] == "code":
             code_count += 1
-            if not isinstance(cell.get("outputs"), list) or "execution_count" not in cell:
+            execution_count = cell.get("execution_count", ...)
+            if (
+                not isinstance(cell.get("outputs"), list)
+                or execution_count is ...
+                or (execution_count is not None and (
+                    isinstance(execution_count, bool)
+                    or not isinstance(execution_count, int)
+                    or execution_count < 0
+                ))
+            ):
                 raise ValueError(f"Invalid code-cell execution metadata at index {index}")
 
     if code_count == 0:
